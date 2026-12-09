@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shiqela Admin | All Monetag Ad Controller (web1)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+    body { background: #081B38; color: #ffffff; min-height: 100vh; padding: 20px; }
+    .container { max-width: 860px; margin: 0 auto; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .header h1 { font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+    .web-badge {
+      background: rgba(56, 189, 248, 0.18);
+      color: #38BDF8;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .card { background: #0F2C59; border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 20px; margin-bottom: 20px; }
+    .card h2 { font-size: 16px; margin-bottom: 14px; color: #93C5FD; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 12px; font-weight: 600; color: #CBD5E1; margin-bottom: 6px; }
+    input[type="text"], input[type="password"], input[type="url"] {
+      width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.18);
+      background: #081B38; color: #fff; font-size: 14px; outline: none;
+    }
+    input:focus { border-color: #38BDF8; }
+    .ad-box {
+      background: #081B38; border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px; padding: 14px; margin-top: 12px;
+    }
+    .ad-box-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .ad-box-title { font-size: 14px; font-weight: 700; color: #38BDF8; }
+    .checkbox-row { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn {
+      padding: 10px 16px; border: none; border-radius: 8px; font-weight: 700; font-size: 13px;
+      cursor: pointer; transition: opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-primary { background: #38BDF8; color: #081B38; }
+    .btn-danger { background: #EF4444; color: #fff; }
+    .btn-secondary { background: rgba(255,255,255,0.14); color: #fff; }
+    .btn-toggle-on { background: #10B981; color: #052E16; }
+    .btn-toggle-off { background: #F59E0B; color: #451A03; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+    .zone-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 14px; background: #081B38; border-radius: 10px; margin-bottom: 10px;
+      border: 1px solid rgba(255,255,255,0.08); flex-wrap: wrap;
+    }
+    .zone-info strong { font-size: 15px; display: block; }
+    .zone-meta { font-size: 12px; color: #94A3B8; margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    }
+    .badge-on { background: rgba(16,185,129,0.2); color: #34D399; margin-left: 8px; }
+    .badge-off { background: rgba(239,68,68,0.2); color: #F87171; margin-left: 8px; }
+    .badge-type { background: rgba(56,189,248,0.18); color: #7DD3FC; }
+    .hidden { display: none; }
+    .status-msg { font-size: 13px; margin-top: 10px; color: #38BDF8; min-height: 18px; }
+    .error-msg { color: #F87171; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Shiqela Monetag Admin <span class="web-badge">web1</span></h1>
+      <button id="logoutBtn" class="btn btn-secondary hidden">Sign Out</button>
+    </div>
+
+    <!-- Login Card -->
+    <div id="loginCard" class="card">
+      <h2>Admin Sign In</h2>
+      <form id="loginForm">
+        <div class="grid">
+          <div>
+            <label for="usernameInput">Username</label>
+            <input type="text" id="usernameInput" required placeholder="Admin" autocomplete="username" />
+          </div>
+          <div>
+            <label for="passwordInput">Password</label>
+            <input type="password" id="passwordInput" required placeholder="••••••" autocomplete="current-password" />
+          </div>
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">Sign In</button>
+        </div>
+        <p id="authMsg" class="status-msg error-msg"></p>
+      </form>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="hidden">
+      <div class="card">
+        <h2>Add / Update Subdomain & All Ad Formats (web1)</h2>
+        <form id="zoneForm">
+          <div class="grid">
+            <div>
+              <label for="domainInput">Domain or Subdomain</label>
+              <input type="text" id="domainInput" required placeholder="e.g. tech.shiqela.online" />
+            </div>
+            <div style="display:flex;align-items:flex-end;padding-bottom:8px;">
+              <label class="checkbox-row">
+                <input type="checkbox" id="masterActiveInput" checked />
+                Master Switch (All Ads ON)
+              </label>
+            </div>
+          </div>
+
+          <!-- 1. Multitag -->
+          <div class="ad-box">
+            <div class="ad-box-header">
+              <span class="ad-box-title">1. Multitag (All-in-One)</span>
+              <label class="checkbox-row"><input type="checkbox" id="multitag_enabled" /> Enable</label>
+            </div>
+            <div class="grid">
+              <div><label>Zone ID</label><input type="text" id="multitag_zoneId" placeholder="e.g. 12459010" /></div>
+              <div><label>Script URL</label><input type="url" id="multitag_scriptUrl" placeholder="https://llvpn.com/tag.min.js" /></div>
+            </div>
+          </div>
+
+          <!-- 2. Onclick (Popunder) -->
+          <div class="ad-box">
+            <div class="ad-box-header">
+              <span class="ad-box-title">2. Onclick (Popunder)</span>
+              <label class="checkbox-row"><input type="checkbox" id="onclick_enabled" /> Enable</label>
+            </div>
+            <div class="grid">
+              <div><label>Zone ID</label><input type="text" id="onclick_zoneId" placeholder="e.g. 12459011" /></div>
+              <div><label>Script URL</label><input type="url" id="onclick_scriptUrl" placeholder="https://..." /></div>
+            </div>
+          </div>
+
+          <!-- 3. Push Notifications -->
+          <div class="ad-box">
+            <div class="ad-box-header">
+              <span class="ad-box-title">3. Push Notifications</span>
+              <label class="checkbox-row"><input type="checkbox" id="push_enabled" /> Enable</label>
+            </div>
+            <div class="grid">
+              <div><label>Zone ID</label><input type="text" id="push_zoneId" placeholder="e.g. 12459012" /></div>
+              <div><label>Script URL</label><input type="url" id="push_scriptUrl" placeholder="https://..." /></div>
+            </div>
+          </div>
+
+          <!-- 4. In-Page Push (Banner) -->
+          <div class="ad-box">
+            <div class="ad-box-header">
+              <span class="ad-box-title">4. In-Page Push (Banner)</span>
+              <label class="checkbox-row"><input type="checkbox" id="inpage_push_enabled" /> Enable</label>
+            </div>
+            <div class="grid">
+              <div><label>Zone ID</label><input type="text" id="inpage_push_zoneId" placeholder="e.g. 12459013" /></div>
+              <div><label>Script URL</label><input type="url" id="inpage_push_scriptUrl" placeholder="https://..." /></div>
+            </div>
+          </div>
+
+          <!-- 5. Vignette Banner -->
+          <div class="ad-box">
+            <div class="ad-box-header">
+              <span class="ad-box-title">5. Vignette Banner</span>
+              <label class="checkbox-row"><input type="checkbox" id="vignette_enabled" /> Enable</label>
+            </div>
+            <div class="grid">
+              <div><label>Zone ID</label><input type="text" id="vignette_zoneId" placeholder="e.g. 12459014" /></div>
+              <div><label>Script URL</label><input type="url" id="vignette_scriptUrl" placeholder="https://..." /></div>
+            </div>
+          </div>
+
+          <!-- 6. Direct Link -->
+          <div class="ad-box">
+            <div class="ad-box-header">
+              <span class="ad-box-title">6. Direct Link (Direct Ads)</span>
+              <label class="checkbox-row"><input type="checkbox" id="direct_link_enabled" /> Enable</label>
+            </div>
+            <div>
+              <label>Direct Link URL</label>
+              <input type="url" id="direct_link_url" placeholder="https://..." />
+            </div>
+            <label class="checkbox-row" style="margin-top:10px;">
+              <input type="checkbox" id="direct_link_openOnClick" />
+              Open Direct Link on visitor's first click anywhere
+            </label>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="btn btn-primary">Save All Ad Settings</button>
+            <button type="button" id="clearFormBtn" class="btn btn-secondary">Clear Form</button>
+          </div>
+          <p id="saveMsg" class="status-msg"></p>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Live Subdomain Zones (web1)</h2>
+        <div id="zonesList">Loading zones...</div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getDatabase, ref, set, update, remove, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+    const ADMIN_USER = "Admin";
+    const ADMIN_PASS = "258852";
+    const SESSION_KEY = "shiqela_admin_logged_in";
+    const SCRIPT_TYPES = ["multitag", "onclick", "push", "inpage_push", "vignette"];
+
+    // Configure target site path for web1 only
+    // Set USER_ID to "" if web1 is at the database root (web1/monetag_zones)
+    const USER_ID = "user_123";
+    const WEB_ID = "web2";
+    const BASE_PATH = USER_ID ? `users/${USER_ID}/${WEB_ID}` : WEB_ID;
+
+    const app = initializeApp({
+      databaseURL: "https://shiqela-cb11c-default-rtdb.firebaseio.com"
+    });
+    const db = getDatabase(app);
+
+    const loginCard = document.getElementById("loginCard");
+    const dashboard = document.getElementById("dashboard");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const authMsg = document.getElementById("authMsg");
+    const saveMsg = document.getElementById("saveMsg");
+    const zonesList = document.getElementById("zonesList");
+    const domainInput = document.getElementById("domainInput");
+    const masterActiveInput = document.getElementById("masterActiveInput");
+
+    const sanitizeKey = (domain) => domain.trim().toLowerCase().replace(/^https?:\/\//, "").split("/")[0].replace(/\./g, "_");
+
+    let unsubscribeZones = null;
+
+    function showDashboard() {
+      loginCard.classList.add("hidden");
+      dashboard.classList.remove("hidden");
+      logoutBtn.classList.remove("hidden");
+      listenToZones();
+    }
+
+    function showLogin() {
+      loginCard.classList.remove("hidden");
+      dashboard.classList.add("hidden");
+      logoutBtn.classList.add("hidden");
+      if (unsubscribeZones) {
+        unsubscribeZones();
+        unsubscribeZones = null;
+      }
+    }
+
+    if (sessionStorage.getItem(SESSION_KEY) === "true") showDashboard();
+
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const user = document.getElementById("usernameInput").value.trim();
+      const pass = document.getElementById("passwordInput").value;
+      if (user === ADMIN_USER && pass === ADMIN_PASS) {
+        sessionStorage.setItem(SESSION_KEY, "true");
+        authMsg.textContent = "";
+        showDashboard();
+      } else {
+        authMsg.textContent = "Invalid username or password.";
+      }
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      sessionStorage.removeItem(SESSION_KEY);
+      showLogin();
+    });
+
+    function resetForm() {
+      domainInput.value = "";
+      masterActiveInput.checked = true;
+      SCRIPT_TYPES.forEach((t) => {
+        document.getElementById(`${t}_enabled`).checked = false;
+        document.getElementById(`${t}_zoneId`).value = "";
+        document.getElementById(`${t}_scriptUrl`).value = "";
+      });
+      document.getElementById("direct_link_enabled").checked = false;
+      document.getElementById("direct_link_url").value = "";
+      document.getElementById("direct_link_openOnClick").checked = false;
+      saveMsg.textContent = "";
+    }
+
+    document.getElementById("clearFormBtn").addEventListener("click", resetForm);
+
+    document.getElementById("zoneForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const rawDomain = domainInput.value.trim().toLowerCase().replace(/^https?:\/\//, "").split("/")[0];
+      const key = sanitizeKey(rawDomain);
+      if (!key) return;
+
+      const ads = {};
+      SCRIPT_TYPES.forEach((t) => {
+        ads[t] = {
+          enabled: document.getElementById(`${t}_enabled`).checked,
+          zoneId: document.getElementById(`${t}_zoneId`).value.trim(),
+          scriptUrl: document.getElementById(`${t}_scriptUrl`).value.trim()
+        };
+      });
+
+      ads.direct_link = {
+        enabled: document.getElementById("direct_link_enabled").checked,
+        url: document.getElementById("direct_link_url").value.trim(),
+        openOnClick: document.getElementById("direct_link_openOnClick").checked
+      };
+
+      saveMsg.textContent = "Saving...";
+      try {
+        await set(ref(db, `${BASE_PATH}/monetag_zones/${key}`), {
+          domain: rawDomain,
+          active: masterActiveInput.checked,
+          updatedAt: Date.now(),
+          ads
+        });
+        saveMsg.textContent = `Saved all ad settings for ${rawDomain} (${WEB_ID})`;
+      } catch (err) {
+        saveMsg.textContent = "Error: " + err.message;
+      }
+    });
+
+    function listenToZones() {
+      if (unsubscribeZones) return;
+      unsubscribeZones = onValue(ref(db, `${BASE_PATH}/monetag_zones`), (snapshot) => {
+        const data = snapshot.val();
+        if (!data) {
+          zonesList.innerHTML = `<p style="color:#94A3B8;font-size:13px;">No subdomains configured yet for ${WEB_ID}.</p>`;
+          return;
+        }
+
+        zonesList.innerHTML = "";
+        Object.entries(data).forEach(([key, item]) => {
+          const ads = item.ads || {};
+          const enabledTypes = Object.entries(ads)
+            .filter(([, cfg]) => cfg && cfg.enabled)
+            .map(([type, cfg]) => `<span class="badge badge-type">${type}${cfg.zoneId ? `: ${cfg.zoneId}` : ""}</span>`)
+            .join("");
+
+          const row = document.createElement("div");
+          row.className = "zone-item";
+          row.innerHTML = `
+            <div class="zone-info">
+              <strong>
+                ${item.domain}
+                <span class="badge ${item.active ? "badge-on" : "badge-off"}">
+                  ${item.active ? "ACTIVE" : "PAUSED"}
+                </span>
+              </strong>
+              <div class="zone-meta">${enabledTypes || "<span>No ad formats enabled</span>"}</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn ${item.active ? "btn-toggle-off" : "btn-toggle-on"}" data-action="toggle">
+                ${item.active ? "Pause" : "Enable"}
+              </button>
+              <button class="btn btn-secondary" data-action="edit">Edit</button>
+              <button class="btn btn-danger" data-action="delete">Delete</button>
+            </div>
+          `;
+
+          row.querySelector('[data-action="toggle"]').addEventListener("click", () => {
+            update(ref(db, `${BASE_PATH}/monetag_zones/${key}`), {
+              active: !item.active,
+              updatedAt: Date.now()
+            });
+          });
+
+          row.querySelector('[data-action="edit"]').addEventListener("click", () => {
+            resetForm();
+            domainInput.value = item.domain;
+            masterActiveInput.checked = Boolean(item.active);
+
+            SCRIPT_TYPES.forEach((t) => {
+              const cfg = ads[t] || {};
+              document.getElementById(`${t}_enabled`).checked = Boolean(cfg.enabled);
+              document.getElementById(`${t}_zoneId`).value = cfg.zoneId || "";
+              document.getElementById(`${t}_scriptUrl`).value = cfg.scriptUrl || "";
+            });
+
+            const dl = ads.direct_link || {};
+            document.getElementById("direct_link_enabled").checked = Boolean(dl.enabled);
+            document.getElementById("direct_link_url").value = dl.url || "";
+            document.getElementById("direct_link_openOnClick").checked = Boolean(dl.openOnClick);
+
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+
+          row.querySelector('[data-action="delete"]').addEventListener("click", () => {
+            if (confirm(`Delete all Monetag settings for ${item.domain} (${WEB_ID})?`)) {
+              remove(ref(db, `${BASE_PATH}/monetag_zones/${key}`));
+            }
+          });
+
+          zonesList.appendChild(row);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
